@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoAhorro Chile - Asistente Virtual</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span style="font-size: 12px;">En línea</span>
+            </div>
+            <div class="assistant-avatar">🤖</div>
+            <div class="chat-title">EcoAhorro Chile</div>
+            <div class="chat-subtitle">Tu asesor en ahorro energético y derechos del consumidor</div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            
+            <div class="quick-actions">
+                <div class="quick-action" onclick="sendQuickMessage('¿Cómo reclamar mi cuenta de luz?')">Reclamos cuenta de luz</div>
+                <div class="quick-action" onclick="sendQuickMessage('Subsidios disponibles')">Subsidios estatales</div>
+                <div class="quick-action" onclick="sendQuickMessage('Paneles solares')">Paneles solares</div>
+                <div class="quick-action" onclick="sendQuickMessage('Mis derechos como consumidor')">Derechos del consumidor</div>
+                <div class="quick-action" onclick="sendQuickMessage('Programar consulta gratuita')">Consulta gratuita</div>
+                <div class="quick-action" onclick="sendQuickMessage('Tips ahorro energético')">Tips de ahorro</div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <span>El asistente está escribiendo</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Escribe tu mensaje aquí..."
+                    rows="1"
+                ></textarea>
+                <button class="send-button" id="sendButton" onclick="sendMessage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scheduleOverlay" class="modal-overlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-labelledby="scheduleTitle" aria-modal="true">
+            <div class="modal-header">
+                <h2 id="scheduleTitle">Programar consulta gratuita</h2>
+                <button type="button" class="modal-close" id="scheduleClose" aria-label="Cerrar">×</button>
+            </div>
+            <form id="scheduleForm" novalidate>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <label for="name">Nombre completo</label>
+                        <input id="name" name="name" type="text" required />
+                        <div class="error-message" data-error-for="name"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" required />
+                        <div class="error-message" data-error-for="email"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="phone">Teléfono</label>
+                        <input id="phone" name="phone" type="tel" required />
+                        <div class="error-message" data-error-for="phone"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="comuna">Comuna</label>
+                        <input id="comuna" name="comuna" type="text" required />
+                        <div class="error-message" data-error-for="comuna"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="message">Mensaje</label>
+                        <textarea id="message" name="message" rows="4" placeholder="Cuéntanos brevemente tu caso..."></textarea>
+                        <div class="error-message" data-error-for="message"></div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="scheduleCancel">Cancelar</button>
+                    <button type="submit" class="btn-primary">Enviar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="complaintOverlay" class="modal-overlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-labelledby="complaintTitle" aria-modal="true">
+            <div class="modal-header">
+                <h2 id="complaintTitle">Asistente de reclamos eléctricos</h2>
+                <button type="button" class="modal-close" id="complaintClose" aria-label="Cerrar">×</button>
+            </div>
+            <form id="complaintForm" novalidate>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <label for="company">Empresa distribuidora</label>
+                        <select id="company" name="company" required>
+                            <option value="">Selecciona...</option>
+                        </select>
+                        <div class="error-message" data-error-for="company"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="holder">Titular del servicio</label>
+                        <input id="holder" name="holder" type="text" required />
+                        <div class="error-message" data-error-for="holder"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="rut">RUT</label>
+                        <input id="rut" name="rut" type="text" placeholder="11.111.111-1" required />
+                        <div class="error-message" data-error-for="rut"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="clientNumber">Número de cliente/servicio (opcional)</label>
+                        <input id="clientNumber" name="clientNumber" type="text" />
+                    </div>
+                    <div class="form-row">
+                        <label for="address">Dirección</label>
+                        <input id="address" name="address" type="text" required />
+                        <div class="error-message" data-error-for="address"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="comuna2">Comuna</label>
+                        <input id="comuna2" name="comuna2" type="text" required />
+                        <div class="error-message" data-error-for="comuna2"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="email2">Email</label>
+                        <input id="email2" name="email2" type="email" required />
+                        <div class="error-message" data-error-for="email2"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="phone2">Teléfono</label>
+                        <input id="phone2" name="phone2" type="tel" required />
+                        <div class="error-message" data-error-for="phone2"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="billDate">Fecha de la boleta/cobro</label>
+                        <input id="billDate" name="billDate" type="date" />
+                    </div>
+                    <div class="form-row">
+                        <label for="amount">Monto cuestionado (CLP, opcional)</label>
+                        <input id="amount" name="amount" type="number" min="0" step="100" />
+                    </div>
+                    <div class="form-row">
+                        <label for="reason">Motivo del reclamo</label>
+                        <select id="reason" name="reason" required>
+                            <option value="">Selecciona...</option>
+                            <option value="cobro_excesivo">Cobro excesivo / error de facturación</option>
+                            <option value="lectura_estimada">Lectura estimada incorrecta</option>
+                            <option value="medidor">Mal funcionamiento del medidor</option>
+                            <option value="cortes">Cortes reiterados / mala calidad del servicio</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <div class="error-message" data-error-for="reason"></div>
+                    </div>
+                    <div class="form-row">
+                        <label for="description">Descripción del problema</label>
+                        <textarea id="description" name="description" rows="4" placeholder="Describe lo sucedido, fechas, números de boleta, etc." required></textarea>
+                        <div class="error-message" data-error-for="description"></div>
+                    </div>
+                    <div class="form-row" style="display:flex;align-items:center;gap:8px;">
+                        <input id="evidence" name="evidence" type="checkbox" />
+                        <label for="evidence">Cuento con boletas/fotos/correos como respaldo</label>
+                    </div>
+                    <div id="complaintLinks" class="form-row" style="font-size:14px;line-height:1.5;">
+                        <!-- Links contextuales según empresa -->
+                    </div>
+                    <div class="form-row">
+                        <label>Vista previa de la carta</label>
+                        <div id="complaintPreview" class="preview-box" style="white-space:pre-wrap;background:#f8f9ff;border:1.5px solid #e0e6ed;border-radius:10px;padding:12px;max-height:200px;overflow:auto;"></div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="complaintCancel">Cancelar</button>
+                    <button type="button" class="btn-secondary" id="complaintCopy">Copiar</button>
+                    <button type="button" class="btn-secondary" id="complaintDownload">Descargar TXT</button>
+                    <button type="submit" class="btn-primary">Generar carta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
